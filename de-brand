@@ -1,0 +1,5 @@
+#!/bin/sh
+rm -rf debranded
+set -exe
+cp -R meng69-site debranded
+find debranded -name '*.html' -o -name '*.css' | xargs perl -pi -e 's|https://cs272-wordpress\.cs\.wisc\.edu/s26/meng69-site||g'

@@ -67,6 +67,15 @@ for (;;) {
         next;
     }
 
+    # Discard query + fragment from this point on,
+    # because they are not relevant us anymore
+    {
+        my $uri = URI->new($path);
+        $uri->query(undef);
+        $uri->fragment(undef);
+        $path = "$uri";
+    }
+
     my ($content, $mime_type, $mime_charset, $mime_code, $mime_text);
     my ($file_extension, $target_rel, $target_uri, $target, $parent);
 
@@ -93,17 +102,17 @@ for (;;) {
     # We only consult the db... binary files can be
     # shy and hide themselves for whatever reason.
     $file_extension = '';
-    if ($mime_type =~ m!^text/!) {
+    if ($mime_type =~ m!^text/|^application/!i) {
         my @ext = $mime_db->type($mime_type)->extensions();
-        $file_extension = ".$ext[0]" if @ext;
+        $file_extension = ".$ext[0]" if @ext and
+            !grep { $path =~ /[.]\Q$_\E\z/i } @ext;
     }
 
     if ($path =~ m!/$!) {
         my $index = "index$file_extension";
         $target_rel = $path . $index;
     } else {
-        $target_rel = $path . $file_extension x
-            ($path !~ /\Q$file_extension\E\z/i);
+        $target_rel = $path . $file_extension;
     }
     print STDERR sprintf "[%03d]   -> .%s\n",
         ($. >> 1), $target_rel;

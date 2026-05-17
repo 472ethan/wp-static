@@ -1,0 +1,57 @@
+<?xml version="1.0" encoding="UTF-8"?><rss version="2.0"
+	xmlns:content="http://purl.org/rss/1.0/modules/content/"
+	xmlns:wfw="http://wellformedweb.org/CommentAPI/"
+	xmlns:dc="http://purl.org/dc/elements/1.1/"
+	xmlns:atom="http://www.w3.org/2005/Atom"
+	xmlns:sy="http://purl.org/rss/1.0/modules/syndication/"
+	xmlns:slash="http://purl.org/rss/1.0/modules/slash/"
+	>
+
+<channel>
+	<title>CS &#8211; Dinky Site</title>
+	<atom:link href="https://cs272-wordpress.cs.wisc.edu/s26/meng69-site/archives/tag/cs/feed" rel="self" type="application/rss+xml" />
+	<link>https://cs272-wordpress.cs.wisc.edu/s26/meng69-site</link>
+	<description>Yet another Wordpress site</description>
+	<lastBuildDate>Wed, 04 Feb 2026 10:14:57 +0000</lastBuildDate>
+	<language>en-US</language>
+	<sy:updatePeriod>
+	hourly	</sy:updatePeriod>
+	<sy:updateFrequency>
+	1	</sy:updateFrequency>
+	<generator>https://wordpress.org/?v=6.9</generator>
+
+<image>
+	<url>https://cs272-wordpress.cs.wisc.edu/s26/meng69-site/wp-content/uploads/2026/02/cropped-dinkyicon-32x32.png</url>
+	<title>CS &#8211; Dinky Site</title>
+	<link>https://cs272-wordpress.cs.wisc.edu/s26/meng69-site</link>
+	<width>32</width>
+	<height>32</height>
+</image> 
+	<item>
+		<title>Week 1 of CS272!</title>
+		<link>https://cs272-wordpress.cs.wisc.edu/s26/meng69-site/archives/19</link>
+					<comments>https://cs272-wordpress.cs.wisc.edu/s26/meng69-site/archives/19#respond</comments>
+		
+		<dc:creator><![CDATA[webmaster]]></dc:creator>
+		<pubDate>Wed, 04 Feb 2026 10:14:57 +0000</pubDate>
+				<category><![CDATA[Coursework]]></category>
+		<category><![CDATA[CS]]></category>
+		<category><![CDATA[School]]></category>
+		<guid isPermaLink="false">https://cs272-wordpress.cs.wisc.edu/s26/meng69-site/?p=19</guid>
+
+					<description><![CDATA[I will tag with &#8220;CS&#8221; because there is &#8220;CS&#8221; in the title. I will also tag &#8220;school&#8221; because, well, obviously&#8230; ykwim.]]></description>
+										<content:encoded><![CDATA[
+<p>I will tag with &#8220;CS&#8221; because there is &#8220;CS&#8221; in the title.</p>
+
+
+
+<p>I will also tag &#8220;school&#8221; because, well, <em>obviously</em>&#8230; ykwim.</p>
+]]></content:encoded>
+					
+					<wfw:commentRss>https://cs272-wordpress.cs.wisc.edu/s26/meng69-site/archives/19/feed</wfw:commentRss>
+			<slash:comments>0</slash:comments>
+		
+		
+			</item>
+	</channel>
+</rss>

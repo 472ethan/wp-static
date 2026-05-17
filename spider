@@ -1,0 +1,130 @@
+#!/usr/bin/env perl
+
+use 5.040;  # The xor (^^) operator
+# I don't want to write defined (... = <>)! DX
+# SHUT THE FUCK UP!!!
+no warnings 'misc';
+
+use Encode;
+use File::Spec;
+use File::Path;
+use Cwd; use URI;
+use URI::file;
+
+use MIME::Types;
+my $mime_db = MIME::Types->new;  # default db is fine.
+
+use LWP::UserAgent;
+use LWP::Protocol::https ();   # SSL/TLS required
+use HTTP::Request;
+use HTTP::Response;
+use autodie qw(:io chdir mkdir);
+BEGIN { $SIG{PIPE} = 'IGNORE'; }
+
+use Getopt::Long;
+Getopt::Long::Configure( qw(gnu_compat bundling permute) );
+
+GetOptions(
+    'C=s', \my $chdir,
+) or usage();
+
+@ARGV or die usage();
+sub usage { die "usage: $0 [-C chdir] [--] [file]\n" }
+my $file = shift;
+
+# Unlike tar -C, the order we evaluate -C in relation
+# to the position of the arguments is quite crass.
+# So I'll always evaluate "file" before "chdir", as
+# if people used "./spider crawl.txt -C out"...
+
+open my $fh, '<', $file;
+chdir $chdir if defined $chdir;
+my $base = URI::file->new(getcwd());
+
+my $HOST = 'https://cs272-wordpress.cs.wisc.edu';
+my $http = LWP::UserAgent->new(timeout => 10);
+
+my $err = 0;
+
+for (;;) {
+    my ($path, $name, $req, $res);
+    $path = <$fh> or last;
+    chomp $path;
+    $name = <$fh> or die "short-listed";
+    chomp $name;
+    print STDERR sprintf "[%03d] # %s\n",
+        ($. >> 1), $name;
+
+    print STDERR sprintf "[%03d] GET %s\n",
+        ($. >> 1), $path;
+    $req = HTTP::Request->new(GET => qq[$HOST$path]);
+    $res = $http->request($req);
+    print STDERR sprintf "[%03d]   %s\n",
+        ($. >> 1), $res->status_line;
+
+    unless ($res->is_success) {
+        $err++;
+        next;
+    }
+
+    my ($content, $mime_type, $mime_charset, $mime_code, $mime_text);
+    my ($file_extension, $target_rel, $target_uri, $target, $parent);
+
+    $content = $res->content;
+    $mime_type = $res->content_type;
+    $mime_charset = $res->content_type_charset;
+    print STDERR sprintf "[%03d]   Content-Type: %s\n",
+        ($. >> 1), $mime_type . ($mime_charset ?
+            qq[; charset="$mime_charset"] : "");
+    # HTTP::Message::content_charset tries very hard
+    # before us to guess the content encoding.  If even
+    # *they* fail, I think we can discard this as text.
+    $mime_code = $res->content_charset;
+    if ($mime_text = defined $mime_code) {
+        print STDERR sprintf "[%03d] %s\n",
+            ($. >> 1), qq(( guessed charset="$mime_code" ))
+            if defined $mime_charset ^^ defined $mime_code
+            or $mime_charset ne $mime_code;
+
+        my $charset = Encode::find_mime_encoding($mime_code);
+        $content = decode $charset, $content, &Encode::FB_CROAK;
+    }
+
+    # We only consult the db... binary files can be
+    # shy and hide themselves for whatever reason.
+    $file_extension = '';
+    if ($mime_type =~ m!^text/!) {
+        my @ext = $mime_db->type($mime_type)->extensions();
+        $file_extension = ".$ext[0]" if @ext;
+    }
+
+    if ($path =~ m!/$!) {
+        my $index = "index$file_extension";
+        $target_rel = $path . $index;
+    } else {
+        $target_rel = $path . $file_extension x
+            ($path !~ /\Q$file_extension\E\z/i);
+    }
+    print STDERR sprintf "[%03d]   -> .%s\n",
+        ($. >> 1), $target_rel;
+
+    $target_uri = URI->new("$base$target_rel");
+    $target = $target_uri->file;
+    $parent = URI->new_abs(q[.], $target_uri)->dir;
+
+{
+    -d $parent or mkpath($parent);
+    open my $tmpfh, '>', $target;
+    binmode $tmpfh, ":encoding(UTF-8)" if $mime_text;
+    print $tmpfh $content;
+    close $tmpfh;
+
+    my $size = length $content;
+    print STDERR sprintf "[%03d]   [%s %s%s written]\n",
+        ($. >> 1), $size, $mime_text ? 'rune' : 'octet',
+        q[s] x ($size != 1);
+}
+}
+
+close $fh;
+exit $err;
